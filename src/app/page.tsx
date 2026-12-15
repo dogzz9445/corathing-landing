@@ -91,9 +91,14 @@ export default function HomePage() {
                   {siteConfig.hero.headlineAccent}
                 </span>
               </h1>
-              <p className="max-w-2xl text-base leading-relaxed text-zinc-400 sm:text-lg">
-                {siteConfig.hero.description}
-              </p>
+              <div className="max-w-2xl space-y-2.5">
+                <p className="text-base leading-relaxed text-zinc-300 sm:text-lg">
+                  {siteConfig.hero.description}
+                </p>
+                <p className="text-sm leading-relaxed text-zinc-400 sm:text-base">
+                  {siteConfig.hero.descriptionKo}
+                </p>
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-3.5">

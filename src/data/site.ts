@@ -57,10 +57,9 @@ export const siteConfig = {
     name: "CORATHING",
     domain: "corathing.com",
     url: process.env.NEXT_PUBLIC_SITE_URL || "https://www.corathing.com",
-    tagline: "Digital Studio & Project Hub",
+    tagline: "Projects & Everyday Mini Tools",
     version: "STUDIO // NEON",
     location: "SEOUL, KR · UTC+9",
-    email: "hello@corathing.com",
   },
 
   meta: {
@@ -78,11 +77,13 @@ export const siteConfig = {
   ] satisfies NavItem[],
 
   hero: {
-    badge: "CORATHING // DIGITAL STUDIO & LAB",
-    headlineTop: "BUILD THINGS",
-    headlineAccent: "THAT GLOW IN THE DARK.",
+    badge: "CORATHING.COM // PROJECTS & MINI TOOLS",
+    headlineTop: "CORATHING",
+    headlineAccent: "PROJECTS & MINI TOOLS.",
     description:
-      "Home of the flagship Corathing project alongside a growing collection of practical tools, creative utilities, and software experiments crafted for everyday use.",
+      "Home of the flagship Corathing project and lightweight browser tools built to open and use right away.",
+    descriptionKo:
+      "메인 프로젝트 Corathing과 바로 열어 쓸 수 있는 자잘한 웹 도구·실험들을 모아둔 프로젝트 허브입니다.",
     primaryCta: {
       label: "EXPLORE PROJECTS",
       href: "#projects",
