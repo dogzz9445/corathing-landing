@@ -5,18 +5,6 @@ export interface NavItem {
   href: string;
 }
 
-export interface TelemetryMetric {
-  label: string;
-  value: string;
-  detail: string;
-  accent: NeonAccent;
-}
-
-export interface FocusArea {
-  name: string;
-  accent: NeonAccent;
-}
-
 export interface ProjectItem {
   id: string;
   title: string;
@@ -31,7 +19,18 @@ export interface ProjectItem {
   tags: string[];
   href?: string;
   ctaLabel?: string;
+  /** Visual shown at the top of the card. */
+  media?: ProjectMedia;
+  /** Short highlight bullets (Korean). */
+  features?: string[];
+  /** Tech stack chips. */
+  stack?: string[];
 }
+
+export type ProjectMedia =
+  | { kind: "video"; src: string; webm?: string; poster: string; alt: string }
+  | { kind: "confetti-preview" }
+  | { kind: "placeholder" };
 
 export interface LabNote {
   id: string;
@@ -70,7 +69,6 @@ export const siteConfig = {
 
   nav: [
     { label: "Overview", href: "#overview" },
-    { label: "Highlights", href: "#bento" },
     { label: "Projects", href: "#projects" },
     { label: "Notes", href: "#labs" },
     { label: "Contact", href: "#contact" },
@@ -94,118 +92,37 @@ export const siteConfig = {
     },
   },
 
-  /**
-   * Main Bento Grid (Top-Left): Interactive Studio Overview Tabs
-   */
-  identityTabs: [
-    {
-      id: "mission",
-      label: "01. CORATHING",
-      title: "Focused Software Craft, One Hub",
-      description:
-        "Corathing is a personal studio space centered around the flagship Corathing project — bringing together core software work, releases, and hands-on tools in one place.",
-      manifestTitle: "corathing.manifest",
-      manifestLines: [
-        { key: "FLAGSHIP", value: "Corathing (Core Project)" },
-        { key: "DIRECTION", value: "Clean, Practical & Expressive Software" },
-        { key: "PLAYGROUND", value: "Open Mini-Tools & Experiments" },
-        { key: "PALETTE", value: "Amber · Neon Yellow · Orange · Purple" },
-      ],
-    },
-    {
-      id: "tools",
-      label: "02. MINI TOOLS",
-      title: "Small Utilities Built for Real Moments",
-      description:
-        "Beyond the main project, this space hosts lightweight browser utilities designed to solve small everyday tasks quickly — open directly from the showcase with zero setup.",
-      manifestTitle: "tools.index",
-      manifestLines: [
-        { key: "ACTIVE TOOL", value: "Kakao Confetti Frame (카톡 컨페티 프레임)" },
-        { key: "PROCESSING", value: "Instant On-Device Experience" },
-        { key: "ACCESS", value: "Direct Launch from Projects Grid" },
-        { key: "ROADMAP", value: "More Everyday Utilities Coming Soon" },
-      ],
-    },
-    {
-      id: "lab",
-      label: "03. PLAYGROUND",
-      title: "Room to Experiment & Expand",
-      description:
-        "New ideas start small. Every Bento slot on this hub is ready to showcase upcoming prototypes, creative utilities, and side projects as they come to life.",
-      manifestTitle: "studio.roadmap",
-      manifestLines: [
-        { key: "STAGE 01", value: "Corathing Flagship Development" },
-        { key: "STAGE 02", value: "Curated Collection of Mini Web Tools" },
-        { key: "STAGE 03", value: "Interactive Demos & Lab Releases" },
-        { key: "STATUS", value: "Actively Evolving" },
-      ],
-    },
-  ],
-
-  telemetry: [
-    {
-      label: "FLAGSHIP",
-      value: "CORATHING",
-      detail: "Primary core project",
-      accent: "amber",
-    },
-    {
-      label: "MINI TOOLS",
-      value: "LIVE",
-      detail: "Ready-to-use utilities",
-      accent: "purple",
-    },
-    {
-      label: "FOCUS",
-      value: "CRAFT",
-      detail: "Useful software & UX",
-      accent: "yellow",
-    },
-    {
-      label: "WORKSPACE",
-      value: "OPEN LAB",
-      detail: "Ongoing experiments",
-      accent: "orange",
-    },
-  ] satisfies TelemetryMetric[],
-
-  nowBuilding: {
-    badge: "NOW BUILDING",
-    title: "Corathing Ecosystem & Mini Tools",
-    description:
-      "Growing the flagship Corathing project while steadily adding practical, fun browser tools that anyone can open and use right away.",
-    progress: 78,
-    tags: ["Corathing", "MiniTools", "CreativeLab", "Experiments"],
-  },
-
-  focusAreas: [
-    { name: "Flagship Software", accent: "amber" },
-    { name: "Everyday Mini Tools", accent: "orange" },
-    { name: "Developer Utilities", accent: "purple" },
-    { name: "Creative Generators", accent: "yellow" },
-    { name: "Workflow Automation", accent: "amber" },
-    { name: "Interactive Prototypes", accent: "purple" },
-    { name: "AI Experiments", accent: "orange" },
-    { name: "Open Source", accent: "yellow" },
-  ] satisfies FocusArea[],
-
   projects: [
     {
       id: "corathing-flagship",
       title: "Corathing",
       titleKo: "코라씽 메인 프로젝트",
-      subtitle: "FLAGSHIP PROJECT // GITHUB",
+      subtitle: "FLAGSHIP // WINDOWS DESKTOP APP",
       description:
-        "The primary flagship project behind corathing.com. Explore the repository for source updates, milestones, and ongoing development.",
+        "Organize anything with customizable widget dashboards. Drag, resize and arrange widgets into your own workspace — every widget and data source loads as a plugin.",
       descriptionKo:
-        "corathing.com의 중심이 되는 메인 프로젝트입니다. GitHub 저장소에서 개발 진행 상황과 소스를 확인할 수 있습니다.",
+        "위젯을 자유롭게 배치·리사이즈해서 나만의 작업 공간을 꾸미는 Windows 데스크톱 앱입니다. 위젯과 데이터소스는 DLL/NuGet 플러그인으로 동적 로드됩니다.",
       category: "Flagship",
       status: "ACTIVE",
       accent: "amber",
       featured: true,
-      tags: ["Flagship", "Core Project", "Open Source"],
+      tags: ["Flagship", "Desktop", "Open Source"],
       href: "https://github.com/dogzz9445/Corathing",
       ctaLabel: "VIEW ON GITHUB",
+      media: {
+        kind: "video",
+        src: "/projects/corathing/preview.mp4",
+        webm: "/projects/corathing/preview.webm",
+        poster: "/projects/corathing/poster.jpg",
+        alt: "Corathing 작업 공간에서 위젯을 추가하고 배치하는 데모",
+      },
+      features: [
+        "드래그·리사이즈로 자유롭게 배치하는 위젯 대시보드",
+        "DLL · NuGet 플러그인으로 위젯/데이터소스 동적 로드",
+        "ToDo · 타이머 · WebView2 · 파일/링크 열기 등 기본 위젯",
+        "Light/Dark 테마, Mica·Acrylic, 전역 핫키 & 트레이",
+      ],
+      stack: ["C#", "WPF", ".NET 10", "Material Design"],
     },
     {
       id: "kakao-confetti-frame",
@@ -222,22 +139,7 @@ export const siteConfig = {
       tags: ["Mini Tool", "9 Themes", "PNG Export"],
       href: "/tools/kakao-confetti-frame",
       ctaLabel: "OPEN TOOL",
-    },
-    {
-      id: "corathing-web",
-      title: "Corathing Hub",
-      titleKo: "코라씽 디지털 허브",
-      subtitle: "WEB PORTAL // BENTO",
-      description:
-        "A neon cyberpunk Bento showcase connecting the flagship Corathing project with standalone utilities and studio notes.",
-      descriptionKo:
-        "메인 프로젝트와 자잘한 미니 툴, 실험 기록들을 한곳에서 깔끔하게 열어볼 수 있도록 구성한 네온 벤토 허브입니다.",
-      category: "Web",
-      status: "LIVE",
-      accent: "purple",
-      tags: ["Portal", "Bento UI", "Showcase"],
-      href: "https://www.corathing.com",
-      ctaLabel: "LIVE SITE",
+      media: { kind: "confetti-preview" },
     },
     {
       id: "creative-lab",
@@ -252,6 +154,7 @@ export const siteConfig = {
       status: "CONCEPT",
       accent: "yellow",
       tags: ["Sandbox", "Prototypes", "Upcoming"],
+      media: { kind: "placeholder" },
     },
   ] satisfies ProjectItem[],
 
@@ -276,11 +179,11 @@ export const siteConfig = {
     },
     {
       id: "note-03",
-      date: "2026.12",
-      tag: "VISUALS",
-      title: "Neon Bento Aesthetic: Amber, Yellow, Orange & Purple",
+      date: "2026.04",
+      tag: "CORATHING",
+      title: "Corathing Moves to .NET 10",
       summary:
-        "Crafted a deep dark Bento layout accented with luminous neon spotlights for high contrast and effortless browsing.",
+        "Migrated the Corathing desktop app to .NET 10 and refreshed the project documentation ahead of the next round of work.",
       accent: "purple",
     },
   ] satisfies LabNote[],
