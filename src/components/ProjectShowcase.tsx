@@ -1,12 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Layers, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  Layers,
+  MousePointerClick,
+  Plus,
+  Sparkles,
+} from "lucide-react";
 import { siteConfig, type NeonAccent, type ProjectItem } from "@/data/site";
 import { BentoCard } from "./BentoCard";
+import { Reveal } from "./Reveal";
+import { ConfettiPreview } from "./projects/ConfettiPreview";
+import { VideoPreview } from "./projects/VideoPreview";
 
-const categories = ["All", "Flagship", "Tools", "Web", "Lab"] as const;
+const categories = ["All", "Flagship", "Tools", "Lab"] as const;
+type Category = (typeof categories)[number];
 
 const statusStyles: Record<ProjectItem["status"], string> = {
   LIVE: "border-yellow-300/40 bg-yellow-400/10 text-yellow-200",
@@ -29,52 +42,77 @@ const subtitleAccent: Record<NeonAccent, string> = {
   purple: "text-purple-300",
 };
 
-function getBentoSpan(
-  project: ProjectItem,
-  index: number,
-  total: number,
-): string {
-  if (total === 1) return "md:col-span-2 lg:col-span-12";
-  if (project.featured) return "md:col-span-2 lg:col-span-7";
-  if (index === 1 && total >= 2) return "lg:col-span-5";
-  return "lg:col-span-6";
+function getSpan(project: ProjectItem, visible: ProjectItem[]): string {
+  if (project.featured) return "lg:col-span-12";
+  const regular = visible.filter((p) => !p.featured);
+  if (regular.length === 1) return "lg:col-span-12";
+  return project.media?.kind === "confetti-preview"
+    ? "lg:col-span-7"
+    : "lg:col-span-5";
+}
+
+/** Swap state inside a View Transition when the browser supports it. */
+function withViewTransition(update: () => void) {
+  const doc = document as Document & {
+    startViewTransition?: (cb: () => void) => unknown;
+  };
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!doc.startViewTransition || reduce) {
+    update();
+    return;
+  }
+  doc.startViewTransition(() => flushSync(update));
 }
 
 export function ProjectShowcase() {
-  const [selected, setSelected] = useState<(typeof categories)[number]>("All");
+  const [selected, setSelected] = useState<Category>("All");
+  const [interacted, setInteracted] = useState(false);
 
-  const filtered =
+  const visible =
     selected === "All"
       ? siteConfig.projects
-      : siteConfig.projects.filter((project) => project.category === selected);
+      : siteConfig.projects.filter((p) => p.category === selected);
+
+  const select = (cat: Category) => {
+    if (cat === selected) return;
+    withViewTransition(() => {
+      setInteracted(true);
+      setSelected(cat);
+    });
+  };
 
   return (
     <section id="projects" className="scroll-mt-24 space-y-8">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <Reveal className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 font-mono text-xs tracking-[0.2em] text-orange-400">
             <Layers className="h-3.5 w-3.5" />
-            SHOWCASE // BENTO MODULES
+            SHOWCASE // PROJECTS
           </div>
           <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
             Projects &amp; <span className="text-neon-gradient">Launchpad</span>
           </h2>
           <p className="max-w-xl text-sm text-zinc-400 sm:text-base">
-            Anchored by the flagship{" "}
+            The flagship{" "}
             <span className="font-medium text-amber-300">Corathing</span>{" "}
-            project, alongside live mini-tools and upcoming experiments.
+            desktop app, plus mini tools you can open and use right now.
           </p>
         </div>
 
-        {/* Category Filter Pills */}
-        <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-white/[0.08] bg-[#0c0c14]/90 p-1.5">
+        <div
+          role="tablist"
+          aria-label="프로젝트 카테고리"
+          className="flex flex-wrap items-center gap-1.5 rounded-xl border border-white/[0.08] bg-[#0c0c14]/90 p-1.5"
+        >
           {categories.map((cat) => {
             const active = selected === cat;
             return (
               <button
                 key={cat}
                 type="button"
-                onClick={() => setSelected(cat)}
+                role="tab"
+                aria-selected={active}
+                onClick={() => select(cat)}
                 className={[
                   "rounded-lg px-3 py-1.5 font-mono text-xs font-medium tracking-wider transition-all",
                   active
@@ -87,110 +125,306 @@ export function ProjectShowcase() {
             );
           })}
         </div>
-      </div>
+      </Reveal>
 
-      {/* Bento Grid of Projects */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12">
-        {filtered.map((project, index) => {
-          const isWide = Boolean(project.featured);
-          const isInternal = Boolean(project.href?.startsWith("/"));
-          const spanClass = getBentoSpan(project, index, filtered.length);
-
-          return (
-            <BentoCard
-              key={project.id}
-              accent={project.accent}
-              className={spanClass}
-            >
-              <div className="relative flex h-full flex-col justify-between gap-6 p-6 sm:p-7">
-                {isWide && (
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-gradient-to-br from-amber-500/20 via-orange-500/15 to-purple-500/25 blur-3xl"
-                  />
-                )}
-
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <span
-                      className={`font-mono text-[11px] font-semibold tracking-[0.18em] ${subtitleAccent[project.accent]}`}
-                    >
-                      {project.subtitle}
-                    </span>
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-widest ${statusStyles[project.status]}`}
-                    >
-                      <span
-                        className={`h-1.5 w-1.5 rounded-full ${statusDot[project.status]}`}
-                      />
-                      {project.status}
-                    </span>
-                  </div>
-
-                  <div className="space-y-2.5">
-                    <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                      <h3 className="flex items-center gap-2 text-xl font-bold text-white sm:text-2xl">
-                        {isWide && (
-                          <Sparkles className="h-5 w-5 text-amber-300" />
-                        )}
-                        {project.title}
-                      </h3>
-                      <span className="text-sm font-medium text-zinc-400">
-                        · {project.titleKo}
-                      </span>
-                    </div>
-                    <p className="text-sm leading-relaxed text-zinc-300/90">
-                      {project.description}
-                    </p>
-                    <p className="text-xs leading-relaxed text-zinc-400">
-                      {project.descriptionKo}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.06] pt-4">
-                  <div className="flex flex-wrap gap-1.5">
-                    {project.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-md border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 font-mono text-[11px] text-zinc-300"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-
-                  {project.href ? (
-                    isInternal ? (
-                      <Link
-                        href={project.href}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-orange-400/35 bg-orange-500/10 px-3 py-1.5 font-mono text-xs font-semibold text-orange-200 transition-all hover:border-yellow-300/60 hover:bg-orange-500/20 hover:text-yellow-200"
-                      >
-                        {project.ctaLabel ?? "OPEN"}
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </Link>
-                    ) : (
-                      <a
-                        href={project.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-amber-300 transition-colors hover:text-yellow-200"
-                      >
-                        {project.ctaLabel ?? "OPEN"}
-                        <ArrowUpRight className="h-3.5 w-3.5" />
-                      </a>
-                    )
-                  ) : (
-                    <span className="font-mono text-[11px] tracking-wider text-zinc-500">
-                      SLOT READY
-                    </span>
-                  )}
-                </div>
-              </div>
-            </BentoCard>
-          );
-        })}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        {visible.map((project, index) => (
+          <Reveal
+            key={project.id}
+            delay={index * 110}
+            immediate={interacted}
+            className={`min-w-0 ${getSpan(project, visible)}`}
+          >
+            {project.featured ? (
+              <FlagshipCard project={project} />
+            ) : project.media?.kind === "confetti-preview" ? (
+              <ToolCard project={project} />
+            ) : (
+              <SlotCard project={project} />
+            )}
+          </Reveal>
+        ))}
       </div>
     </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+
+function CardHeader({ project }: { project: ProjectItem }) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <span
+        className={`min-w-0 font-mono text-[11px] font-semibold tracking-[0.18em] ${subtitleAccent[project.accent]}`}
+      >
+        {project.subtitle}
+      </span>
+      <span
+        className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-widest ${statusStyles[project.status]}`}
+      >
+        <span
+          className={`h-1.5 w-1.5 rounded-full ${statusDot[project.status]}`}
+        />
+        {project.status}
+      </span>
+    </div>
+  );
+}
+
+function CardTitle({
+  project,
+  icon,
+  size = "md",
+}: {
+  project: ProjectItem;
+  icon?: ReactNode;
+  size?: "md" | "lg";
+}) {
+  return (
+    <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+      <h3
+        className={[
+          "flex items-center gap-2 font-bold text-white",
+          size === "lg" ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl",
+        ].join(" ")}
+      >
+        {icon}
+        {project.title}
+      </h3>
+      <span className="text-sm font-medium text-zinc-400">
+        · {project.titleKo}
+      </span>
+    </div>
+  );
+}
+
+function Tags({ tags }: { tags: string[] }) {
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {tags.map((tag) => (
+        <span
+          key={tag}
+          className="rounded-md border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 font-mono text-[11px] text-zinc-300"
+        >
+          {tag}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function Cta({ project }: { project: ProjectItem }) {
+  if (!project.href) {
+    return (
+      <span className="font-mono text-[11px] tracking-wider text-zinc-500">
+        SLOT READY
+      </span>
+    );
+  }
+  if (project.href.startsWith("/")) {
+    return (
+      <Link
+        href={project.href}
+        className="inline-flex items-center gap-1.5 rounded-lg border border-orange-400/35 bg-orange-500/10 px-3 py-1.5 font-mono text-xs font-semibold text-orange-200 transition-all hover:border-yellow-300/60 hover:bg-orange-500/20 hover:text-yellow-200"
+      >
+        {project.ctaLabel ?? "OPEN"}
+        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+      </Link>
+    );
+  }
+  return (
+    <a
+      href={project.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/35 bg-amber-500/10 px-3 py-1.5 font-mono text-xs font-semibold text-amber-200 transition-all hover:border-yellow-300/60 hover:bg-amber-500/20 hover:text-yellow-200"
+    >
+      {project.ctaLabel ?? "OPEN"}
+      <ArrowUpRight className="h-3.5 w-3.5" />
+    </a>
+  );
+}
+
+/* ---------- Flagship: demo video + what it is ---------- */
+
+function FlagshipCard({ project }: { project: ProjectItem }) {
+  const media = project.media?.kind === "video" ? project.media : null;
+
+  return (
+    <BentoCard
+      accent={project.accent}
+      className="h-full"
+      style={{ viewTransitionName: `project-${project.id}` }}
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-gradient-to-br from-amber-500/20 via-orange-500/10 to-transparent blur-3xl"
+      />
+      <div className="relative grid gap-7 p-5 sm:p-7 lg:grid-cols-12 lg:items-center lg:gap-9">
+        {media && (
+          <div className="min-w-0 lg:col-span-7">
+            <VideoPreview
+              src={media.src}
+              webm={media.webm}
+              poster={media.poster}
+              alt={media.alt}
+              title="Corathing — My Project / My Workflow"
+            />
+          </div>
+        )}
+
+        <div
+          className={
+            media
+              ? "min-w-0 space-y-5 lg:col-span-5"
+              : "min-w-0 space-y-5 lg:col-span-12"
+          }
+        >
+          <CardHeader project={project} />
+          <div className="space-y-3">
+            <CardTitle
+              project={project}
+              size="lg"
+              icon={<Sparkles className="h-6 w-6 text-amber-300" />}
+            />
+            <p className="text-sm leading-relaxed text-zinc-300/90 sm:text-[15px]">
+              {project.description}
+            </p>
+            <p className="text-xs leading-relaxed text-zinc-400 sm:text-sm">
+              {project.descriptionKo}
+            </p>
+          </div>
+
+          {project.features && (
+            <ul className="space-y-2">
+              {project.features.map((feature) => (
+                <li
+                  key={feature}
+                  className="flex items-start gap-2.5 text-sm text-zinc-200"
+                >
+                  <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded border border-amber-400/40 bg-amber-500/15">
+                    <Check className="h-3 w-3 text-amber-300" />
+                  </span>
+                  {feature}
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.06] pt-4">
+            <Tags tags={project.stack ?? project.tags} />
+            <Cta project={project} />
+          </div>
+        </div>
+      </div>
+    </BentoCard>
+  );
+}
+
+/* ---------- Mini tool: live preview of the real renderer ---------- */
+
+function ToolCard({ project }: { project: ProjectItem }) {
+  const [active, setActive] = useState(false);
+
+  return (
+    <div
+      className="h-full"
+      onMouseEnter={() => setActive(true)}
+      onMouseLeave={() => setActive(false)}
+      onFocus={() => setActive(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setActive(false);
+      }}
+    >
+      <BentoCard
+        accent={project.accent}
+        className="h-full"
+        style={{ viewTransitionName: `project-${project.id}` }}
+      >
+        <div className="grid h-full gap-6 p-5 sm:grid-cols-[minmax(0,1fr)_200px] sm:p-7 xl:grid-cols-[minmax(0,1fr)_230px]">
+          <div className="flex min-w-0 flex-col justify-between gap-6">
+            <div className="space-y-4">
+              <CardHeader project={project} />
+              <div className="space-y-2.5">
+                <CardTitle project={project} />
+                <p className="text-sm leading-relaxed text-zinc-300/90">
+                  {project.description}
+                </p>
+                <p className="text-xs leading-relaxed text-zinc-400">
+                  {project.descriptionKo}
+                </p>
+              </div>
+              <p className="hidden items-center gap-1.5 font-mono text-[10px] tracking-wider text-zinc-500 [@media(hover:hover)]:inline-flex">
+                <MousePointerClick className="h-3 w-3" />
+                카드에 마우스를 올리면 2컷 레이아웃으로 바뀌어요
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.06] pt-4">
+              <Tags tags={project.tags} />
+              <Cta project={project} />
+            </div>
+          </div>
+
+          {project.href && (
+            <Link
+              href={project.href}
+              aria-label={`${project.title} 열기`}
+              tabIndex={-1}
+              className="order-first mx-auto block w-full max-w-[260px] sm:order-none transition-transform duration-500 ease-out hover:-rotate-1 sm:max-w-none"
+            >
+              <ConfettiPreview active={active} />
+            </Link>
+          )}
+        </div>
+      </BentoCard>
+    </div>
+  );
+}
+
+/* ---------- Upcoming slot ---------- */
+
+function SlotCard({ project }: { project: ProjectItem }) {
+  return (
+    <BentoCard
+      accent={project.accent}
+      className="h-full"
+      style={{ viewTransitionName: `project-${project.id}` }}
+    >
+      <div className="flex h-full flex-col justify-between gap-6 p-5 sm:p-7">
+        <div className="space-y-4">
+          <CardHeader project={project} />
+
+          <div className="relative flex h-32 items-center justify-center overflow-hidden rounded-xl border border-dashed border-yellow-300/25 bg-[repeating-linear-gradient(135deg,rgba(250,204,21,0.04)_0_10px,transparent_10px_20px)]">
+            <div
+              aria-hidden="true"
+              className="animate-slot-scan absolute inset-x-0 top-0 h-1/4 bg-gradient-to-b from-transparent via-yellow-300/15 to-transparent"
+            />
+            <div className="relative flex flex-col items-center gap-2">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-yellow-300/40 bg-yellow-400/10 text-yellow-200 shadow-[0_0_24px_-6px_rgba(250,204,21,0.6)] transition-transform duration-300 group-hover:rotate-90">
+                <Plus className="h-5 w-5" />
+              </span>
+              <span className="font-mono text-[11px] text-zinc-400">
+                ~/lab/next-tool
+                <span className="animate-caret text-yellow-300">_</span>
+              </span>
+            </div>
+          </div>
+
+          <div className="space-y-2.5">
+            <CardTitle project={project} />
+            <p className="text-sm leading-relaxed text-zinc-300/90">
+              {project.description}
+            </p>
+            <p className="text-xs leading-relaxed text-zinc-400">
+              {project.descriptionKo}
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.06] pt-4">
+          <Tags tags={project.tags} />
+          <Cta project={project} />
+        </div>
+      </div>
+    </BentoCard>
   );
 }
