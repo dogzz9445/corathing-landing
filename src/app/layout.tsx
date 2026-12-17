@@ -46,7 +46,8 @@ export const metadata: Metadata = {
     description: siteConfig.meta.description,
     url: siteConfig.brand.url,
     siteName: siteConfig.brand.name,
-    locale: "en_US",
+    locale: "ko_KR",
+    alternateLocale: ["en_US"],
     type: "website",
     images: [ogImage],
   },
@@ -70,7 +71,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="ko"
       className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} ${notoSansKr.variable} dark`}
     >
       <body className="min-h-screen bg-[#06060a] text-zinc-100 antialiased selection:bg-amber-500/30 selection:text-yellow-200">
