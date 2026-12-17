@@ -1,7 +1,7 @@
 import {
   ArrowRight,
-  ArrowUpRight,
   BookOpen,
+  Download,
   Flame,
   Layers,
   Radio,
@@ -94,10 +94,13 @@ export default function HomePage() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-xl border border-purple-400/35 bg-purple-500/10 px-6 py-3.5 font-mono text-xs font-semibold tracking-wider text-purple-200 shadow-[0_0_28px_-10px_rgba(168,85,247,0.65)] transition-all hover:border-purple-300/70 hover:bg-purple-500/20 hover:text-white"
               >
+                <Download className="h-4 w-4" />
                 {siteConfig.hero.secondaryCta.label}
-                <ArrowUpRight className="h-4 w-4" />
               </a>
             </div>
+            <p className="-mt-4 font-mono text-[11px] tracking-wider text-zinc-500">
+              {siteConfig.hero.downloadNote}
+            </p>
 
             {/* Studio HUD Status Strip */}
             <div className="grid grid-cols-2 gap-2.5 rounded-2xl border border-white/[0.07] bg-[#0a0a11]/80 p-3 backdrop-blur-md sm:grid-cols-4">

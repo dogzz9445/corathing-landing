@@ -7,6 +7,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
+  Download,
   Layers,
   MousePointerClick,
   Plus,
@@ -245,6 +246,37 @@ function Cta({ project }: { project: ProjectItem }) {
   );
 }
 
+function DownloadCta({ project }: { project: ProjectItem }) {
+  const download = project.download;
+  if (!download) return null;
+  return (
+    <div className="space-y-2.5 rounded-xl border border-amber-400/25 bg-amber-500/[0.06] p-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <a
+          href={download.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-yellow-300 via-amber-400 to-orange-500 px-5 py-3 font-mono text-xs font-bold tracking-wider text-zinc-950 shadow-[0_0_32px_-6px_rgba(245,158,11,0.75)] transition-transform hover:scale-[1.02] active:scale-[0.99]"
+        >
+          <Download className="h-4 w-4" />
+          {download.label}
+        </a>
+        <span className="font-mono text-[11px] tracking-wider text-zinc-400">
+          GITHUB RELEASES · LATEST
+        </span>
+      </div>
+      <ul className="space-y-1 text-xs text-zinc-400">
+        {download.requirements.map((line) => (
+          <li key={line} className="flex items-center gap-2">
+            <span className="h-1 w-1 shrink-0 rounded-full bg-amber-300/70" />
+            {line}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /* ---------- Flagship: demo video + what it is ---------- */
 
 function FlagshipCard({ project }: { project: ProjectItem }) {
@@ -294,6 +326,8 @@ function FlagshipCard({ project }: { project: ProjectItem }) {
               {project.descriptionKo}
             </p>
           </div>
+
+          <DownloadCta project={project} />
 
           {project.features && (
             <ul className="space-y-2">

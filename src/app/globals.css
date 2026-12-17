@@ -1,8 +1,12 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-sans:
+    var(--font-space-grotesk), var(--font-noto-sans-kr), ui-sans-serif,
+    system-ui, sans-serif;
+  --font-mono:
+    var(--font-jetbrains-mono), var(--font-noto-sans-kr), ui-monospace,
+    SFMono-Regular, monospace;
 
   --color-void: #06060a;
   --color-surface: #0c0c14;
