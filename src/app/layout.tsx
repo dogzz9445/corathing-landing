@@ -47,7 +47,6 @@ export const metadata: Metadata = {
     url: siteConfig.brand.url,
     siteName: siteConfig.brand.name,
     locale: "ko_KR",
-    alternateLocale: ["en_US"],
     type: "website",
     images: [ogImage],
   },
